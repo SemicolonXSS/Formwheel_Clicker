@@ -125,7 +125,7 @@ function showChallenge(){
  });
 }
 function antiCheatStatus(){return {review:antiCheat.held,level:antiCheat.suspicion>=60?"review":antiCheat.suspicion>=30?"watch":"normal"};}
-let lastFrame=performance.now(),elapsedSave=0;
+let lastFrame=performance.now(),elapsedSave=0,autoRemainder=0n;
 function render(){
  $("score").textContent=fmt(points);
  $("score").title=points.toString();
@@ -141,6 +141,9 @@ function render(){
  $("autoDesc").textContent="레벨 "+game.autoLevel+" · 초당 "+fmt(autoGain())+" 점";
  $("powerUpgrade").disabled=points<c;
  $("autoUpgrade").disabled=points<a;
+ for(const [id,cost] of [["powerProgress",c],["autoProgress",a]]){
+  const bar=$(id);if(bar)bar.value=Number(points>=cost?1000n:points*1000n/cost)/10;
+ }
  const seconds=Math.floor(game.activeMs/1000),time=Math.floor(seconds/3600)+"시간 "+Math.floor(seconds%3600/60)+"분 "+seconds%60+"초";
  $("phaseLevel").textContent=time;
  $("phasePrice").textContent=fmt(earned);
@@ -173,7 +176,9 @@ function tick(){
  lastFrame=now;
  advanceGrowthClock();
  if(document.visibilityState==="visible"&&game.autoLevel>0){
-  grant(autoGain()*BigInt(Math.floor(elapsed))/1000n);
+  const production=autoGain()*BigInt(Math.floor(elapsed))+autoRemainder;
+  autoRemainder=production%1000n;
+  grant(production/1000n);
  }
  elapsedSave+=elapsed;render();
  if(elapsedSave>=5000){elapsedSave=0;save()}

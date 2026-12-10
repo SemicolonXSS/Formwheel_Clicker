@@ -28,16 +28,16 @@
 <section class="card game">
 <div class="score-label">현재 점수</div><div class="score" id="score">0</div>
 <button class="click-button" id="clickButton">CLICK</button>
-<div class="click-info">클릭당 <strong id="clickPowerText">+0.1</strong></div>
+<div class="click-info">클릭당 <strong id="clickPowerText">+1</strong></div>
 <div class="bonus" id="bonusText"></div>
 </section>
 <aside class="card upgrades">
 <div class="section-title">업그레이드 · 밸런스 조정</div><p class="muted">⚡ 가격 완화! 클릭 강화마다 파워 2배. 클릭 파워 강화에 필요한 실제 클릭 수는 100회 → 90회 → 80회…로 줄어들며 최소 40회입니다. 첫 자동 강화는 250점, 이후 가격은 레벨마다 2배입니다.</p>
 <p id="bulkHelp" style="font-size:13px;line-height:1.6;margin:8px 0;color:#586079"><strong>🛒 업그레이드 구매 방법</strong> · <b>클릭 파워</b> 또는 <b>자동 클릭</b> 버튼을 누르면 1레벨씩 강화됩니다.</p><p style="font-size:12px;line-height:1.6;margin:8px 0 14px;color:#586079">강화 버튼을 누를 때마다 1레벨씩 구매합니다.</p>
-<button class="upgrade" id="powerUpgrade"><div class="upgrade-top"><div class="upgrade-name">⚡ 클릭 파워</div><div class="upgrade-price" id="powerPrice">10</div></div><div class="upgrade-desc" id="powerDesc"></div></button>
-<button class="upgrade" id="autoUpgrade"><div class="upgrade-top"><div class="upgrade-name">🤖 자동 클릭</div><div class="upgrade-price" id="autoPrice">50</div></div><div class="upgrade-desc" id="autoDesc"></div></button>
+<button class="upgrade" id="powerUpgrade"><div class="upgrade-top"><div class="upgrade-name">⚡ 클릭 파워</div><div class="upgrade-price" id="powerPrice">100</div></div><div class="upgrade-desc" id="powerDesc"></div></button><progress id="powerProgress" max="100" value="0" aria-label="클릭 파워 구매 진행률"></progress>
+<button class="upgrade" id="autoUpgrade"><div class="upgrade-top"><div class="upgrade-name">🤖 자동 클릭</div><div class="upgrade-price" id="autoPrice">250</div></div><div class="upgrade-desc" id="autoDesc"></div></button><progress id="autoProgress" max="100" value="0" aria-label="자동 클릭 구매 진행률"></progress>
 <div class="stats">
-<div class="stat"><span>클릭 파워</span><strong id="power">0.1</strong></div>
+<div class="stat"><span>클릭 파워</span><strong id="power">1</strong></div>
 <div class="stat"><span>자동 클릭</span><strong id="auto">0 /초</strong></div>
 <div class="stat"><span>Prestige 배수</span><strong id="multi">x1.00</strong></div>
 <div class="stat"><span>총 클릭</span><strong id="totalClicks">0</strong></div>
@@ -70,13 +70,16 @@
 </main>
 
 
-<script src="./assets/season2-main.js?v=20261120-uncapped1"></script>
+<script src="./assets/season2-main.js?v=20261211-production-progress"></script>
 <script type="module" src="./assets/season2-leaderboard.js?v=20261117-anti-cheat-beta1"></script>
 
 
 
 
 <style>
+#powerProgress,#autoProgress{display:block;width:100%;height:8px;margin:-4px 0 14px;accent-color:#7950b9}
+@media(hover:none){#clickButton:hover:not(:active){transform:none}}
+@media(prefers-reduced-motion:reduce){#clickButton{transition:none}}
 #fw-combo-status{margin:12px auto;font-weight:900;font-size:1.1rem;color:#a55b22;text-align:center;transition:color .15s}
 #fw-combo-status[data-level="2"]{color:#7950b9;text-shadow:0 0 9px #9f7aea55}
 #fw-combo-status[data-level="3"]{color:#b8462b;text-shadow:0 0 12px #e67c4566}

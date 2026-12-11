@@ -1,0 +1,56 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Clicker Anti-Cheat Test Lab</title><style>body{font:16px system-ui;background:#151329;color:#fff;max-width:640px;margin:40px auto;padding:20px}button{padding:14px;border:0;border-radius:10px;background:#7759ce;color:white;font:inherit;cursor:pointer}pre{white-space:pre-wrap;background:#25213d;padding:20px;border-radius:12px}a{color:#c9baff}</style><h1>🛡️ AUTOCLICK TEST LAB</h1><p>격리된 가상 입력 200회 · fixed · 50ms · 가상 시간 10초. 실제 게임 클릭, 저장소, Firebase, Rapid, 랭킹과 연결하지 않습니다.</p><p>실제 방어 함수의 스냅샷을 가상 시계에서 실행합니다. 브라우저의 실제 입력이나 확인 버튼 배치는 검증하지 않습니다.</p><button id="run">테스트 실행</button><pre id="out" role="status" aria-live="polite">준비 완료</pre><a href="./">Clicker 돌아가기</a><script>"use strict";function runTest(){
+let clock=0,message="",first=null,accepted=0,blocked=0,waits=0,challengeAt=null;
+const performance={now:()=>clock},document={visibilityState:"visible"},challenge={active:false,cooldownUntil:0};
+const setMessage=t=>{message=t},setTimeout=()=>{},showChallenge=()=>{challenge.active=true;challengeAt=clock;};
+const antiCheat={times:[],intervals:[],suspicion:0,held:false,lastWarning:0,anchor:null,repeats:0,waitUntil:0};
+function inspectClick(event){
+ const now=performance.now();
+ if(event.isTrusted===false){antiCheat.suspicion=Math.min(100,antiCheat.suspicion+50);return false;}
+ if(document.visibilityState==="hidden"){antiCheat.suspicion=Math.min(100,antiCheat.suspicion+30);return false;}
+ if(now<antiCheat.waitUntil)return false;
+ if(event.detail>0){
+  const p={x:event.clientX,y:event.clientY};
+  const a=antiCheat.anchor;
+  if(a&&Math.hypot(p.x-a.x,p.y-a.y)<=2)antiCheat.repeats++;
+  else{antiCheat.anchor=p;antiCheat.repeats=1;}
+  if(antiCheat.repeats>=45&&now>=challenge.cooldownUntil){
+   challenge.lastTouch=p;showChallenge();return false;
+  }
+ }
+ const recent=antiCheat.times;
+ const previous=recent.length?recent[recent.length-1]:null;
+ recent.push(now);
+ while(recent.length&&recent[0]<now-4000)recent.shift();
+ if(previous!==null){
+  const interval=now-previous;
+  antiCheat.intervals.push(interval);
+  if(antiCheat.intervals.length>40)antiCheat.intervals.shift();
+ }
+ if(antiCheat.intervals.length>=20){
+  const samples=antiCheat.intervals.slice(-20);
+  const mean=samples.reduce((a,b)=>a+b,0)/samples.length;
+  if(mean>=10&&mean<=1000&&samples.every(v=>Math.abs(v-mean)<=2)){
+   antiCheat.waitUntil=now+1000;
+   antiCheat.times=[];antiCheat.intervals=[];
+   setMessage("⏳ 1초 정도 기다려 주세요!");
+   setTimeout(()=>{if(!challenge.active&&performance.now()>=antiCheat.waitUntil)setMessage("✅ 다시 클릭할 수 있어요.");},1050);
+   return false;
+  }
+ }
+ // Click rates alone are not evidence of automation; use multiple signals.
+ if(recent.length>=120&&now-recent[0]<4000)antiCheat.suspicion+=8;
+ if(antiCheat.intervals.length>=30){
+  const samples=antiCheat.intervals.slice(-30);
+  const mean=samples.reduce((a,b)=>a+b,0)/samples.length;
+  const variance=samples.reduce((a,b)=>a+(b-mean)**2,0)/samples.length;
+  if(mean>=20&&mean<=120&&Math.sqrt(variance)<1.5)antiCheat.suspicion+=3;
+ }
+ antiCheat.suspicion=Math.min(100,Math.max(0,antiCheat.suspicion-0.15));
+ if(antiCheat.suspicion>=85){antiCheat.held=true;showChallenge();}
+ return true;
+}
+
+for(let i=0;i<200;i++){clock=i*50;const old=antiCheat.waitUntil;const ok=!challenge.active&&inspectClick({isTrusted:true,detail:1,clientX:100,clientY:100})&&!challenge.active;if(ok)accepted++;else{blocked++;if(first===null)first=clock;}if(antiCheat.waitUntil!==old)waits++;}
+return {accepted,blocked,first,waits,challengeAt,pass:accepted+blocked===200&&first===1000&&waits>0&&challengeAt!==null};
+}
+document.getElementById("run").addEventListener("click",()=>{const r=runTest();document.getElementById("out").textContent=[r.pass?"PASS":"FAIL","전체: 200회","허용: "+r.accepted,"차단: "+r.blocked,"최초 차단: "+r.first+"ms","1초 대기 발생: "+r.waits+"회","위치 확인 발생: "+(r.challengeAt===null?"없음":r.challengeAt+"ms")].join("\n");});</script></html>

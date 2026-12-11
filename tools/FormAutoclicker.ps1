@@ -1,4 +1,4 @@
-# FORM AUTOCLICKER v1.0 - Windows PowerShell 5.1+
+# FORM AUTOCLICKER v1.1 - Windows PowerShell 5.1+
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 Add-Type @'
@@ -12,14 +12,14 @@ public static class FormClickNative {
 }
 '@
 $form = New-Object Windows.Forms.Form
-$form.Text = 'FORM AUTOCLICKER v1.0'
+$form.Text = 'FORM AUTOCLICKER v1.1'
 $form.ClientSize = New-Object Drawing.Size(370,220)
 $form.StartPosition = 'CenterScreen'
 $form.FormBorderStyle = 'FixedDialog'
 $form.MaximizeBox = $false
 $label = New-Object Windows.Forms.Label
 $label.SetBounds(15,15,340,45)
-$label.Text = "Ctrl + ; : Start / Stop (global)"+[Environment]::NewLine+"F8 : Emergency stop"
+$label.Text = "; : Start / Stop (global)"+[Environment]::NewLine+"F8 : Emergency stop"
 $form.Controls.Add($label)
 $intervalLabel = New-Object Windows.Forms.Label
 $intervalLabel.SetBounds(15,70,180,25)
@@ -55,7 +55,7 @@ $timer = New-Object Windows.Forms.Timer
 $timer.Interval = 15
 $timer.Add_Tick({
  $now = $clock.ElapsedMilliseconds
- $combo = [FormClickNative]::Down(0x11) -and [FormClickNative]::Down(0xBA)
+ $combo = [FormClickNative]::Down(0xBA)
  $emergency = [FormClickNative]::Down(0x77)
  if ($emergency) { Stop-Clicking }
  elseif ($combo -and -not $script:previous) {
@@ -64,6 +64,7 @@ $timer.Add_Tick({
    $script:running = $true
    $script:count = 0
    $script:started = $now
+   $script:target = [Windows.Forms.Cursor]::Position
    $script:next = $now + 300
    $interval.Enabled = $false
    $status.Text = 'Running | F8 to stop'
@@ -73,6 +74,7 @@ $timer.Add_Tick({
  if ($script:running) {
   if ($now - $script:started -ge 10000) { Stop-Clicking }
   elseif ($now -ge $script:next -and -not $combo) {
+   [Windows.Forms.Cursor]::Position = $script:target
    [FormClickNative]::Click()
    $script:count++
    $script:next = $now + [int]$interval.Value

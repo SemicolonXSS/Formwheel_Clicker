@@ -6,7 +6,7 @@ on:
       - 'tools/FormAutoclicker.ps1'
       - '.github/workflows/autoclicker-exe.yml'
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: windows-latest
@@ -18,7 +18,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           Install-Module ps2exe -RequiredVersion 1.0.17 -Scope CurrentUser -Force
           New-Item -ItemType Directory -Path dist -Force | Out-Null
-          Invoke-ps2exe -inputFile tools/FormAutoclicker.ps1 -outputFile dist/FormAutoclicker.exe -noConsole -title 'FORM AUTOCLICKER' -version '1.0.0.0'
+          Invoke-ps2exe -inputFile tools/FormAutoclicker.ps1 -outputFile dist/FormAutoclicker.exe -noConsole -title 'FORM AUTOCLICKER' -version '1.1.0.0'
           $bytes = [IO.File]::ReadAllBytes((Resolve-Path dist/FormAutoclicker.exe))
           if ($bytes.Length -lt 1024 -or $bytes[0] -ne 77 -or $bytes[1] -ne 90) { throw 'Invalid EXE' }
           Get-FileHash dist/FormAutoclicker.exe -Algorithm SHA256 | Format-List | Out-File dist/SHA256.txt
@@ -27,3 +27,16 @@ jobs:
           name: FormAutoclicker-Windows
           path: dist/
           if-no-files-found: error
+      - name: Publish downloadable release
+        if: github.ref == 'refs/heads/main'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view autoclicker-v1.1 --repo "$env:GITHUB_REPOSITORY" 2>$null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create autoclicker-v1.1 --repo "$env:GITHUB_REPOSITORY" --target "$env:GITHUB_SHA" --title "FORM AUTOCLICKER v1.1" --notes "Windows input testing utility; 10-second automatic stop."
+            if ($LASTEXITCODE -ne 0) { throw "Release creation failed" }
+          }
+          gh release upload autoclicker-v1.1 dist/FormAutoclicker.exe dist/SHA256.txt --clobber --repo "$env:GITHUB_REPOSITORY"
+          if ($LASTEXITCODE -ne 0) { throw "Upload failed" }

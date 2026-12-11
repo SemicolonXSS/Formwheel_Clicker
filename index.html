@@ -54,7 +54,7 @@
 <section class="card leaderboard" id="season2Leaderboard" aria-labelledby="season2LeaderboardTitle">
  <div class="lb-head"><div class="lb-title" id="season2LeaderboardTitle">🏆 시즌 2 온라인 리더보드</div><button type="button" class="small" id="s2Refresh">새로고침</button></div>
  <p class="muted">시즌 2 전용 점수 순위 · 상위 20명 · 온라인 등록은 기존 Firebase 규칙에 따라 1e100까지만 지원</p>
- <p class="notice">🛡️ Anti-Cheat 베타: 합성 클릭과 비정상적으로 정밀한 반복 입력을 감지하고, 의심 세션의 순위 등록을 보류합니다. 정상적인 빠른 클릭만으로 차단하지 않습니다. 브라우저 측 감지 기능이며 서버에서 실제 플레이 기록을 아직 검증하지 않습니다.</p>
+ <p class="notice">🛡️ Anti-Cheat 베타: 반복 좌표는 다른 위치 확인으로, 정밀한 반복 간격은 1초 대기로 차단하며, 의심 세션의 순위 등록을 보류합니다. 정상적인 빠른 클릭만으로 차단하지 않습니다. 브라우저 측 감지 기능이며 서버에서 실제 플레이 기록을 아직 검증하지 않습니다.</p>
  <div class="name-area" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
   <label for="s2Nickname">닉네임</label>
   <input class="nickname" id="s2Nickname" maxlength="12" autocomplete="nickname" placeholder="닉네임 (1~12자)">
@@ -71,7 +71,7 @@
 </main>
 
 
-<script src="./assets/season2-main.js?v=20261211-production-progress"></script>
+<script src="./assets/season2-main.js?v=20261211-active-anticheat"></script>
 <script type="module" src="./assets/season2-leaderboard.js?v=20261117-anti-cheat-beta1"></script>
 
 

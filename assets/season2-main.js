@@ -64,11 +64,21 @@ function save(){
 }
 // Session-only heuristic: never deletes points, achievements, or saved progress.
 // This is advisory client-side detection, NOT proof of a human or server verification.
-const antiCheat={times:[],intervals:[],suspicion:0,held:false,lastWarning:0};
+const antiCheat={times:[],intervals:[],suspicion:0,held:false,lastWarning:0,anchor:null,repeats:0,waitUntil:0};
 function inspectClick(event){
  const now=performance.now();
  if(event.isTrusted===false){antiCheat.suspicion=Math.min(100,antiCheat.suspicion+50);return false;}
  if(document.visibilityState==="hidden"){antiCheat.suspicion=Math.min(100,antiCheat.suspicion+30);return false;}
+ if(now<antiCheat.waitUntil)return false;
+ if(event.detail>0){
+  const p={x:event.clientX,y:event.clientY};
+  const a=antiCheat.anchor;
+  if(a&&Math.hypot(p.x-a.x,p.y-a.y)<=2)antiCheat.repeats++;
+  else{antiCheat.anchor=p;antiCheat.repeats=1;}
+  if(antiCheat.repeats>=45&&now>=challenge.cooldownUntil){
+   challenge.lastTouch=p;showChallenge();return false;
+  }
+ }
  const recent=antiCheat.times;
  const previous=recent.length?recent[recent.length-1]:null;
  recent.push(now);
@@ -77,6 +87,17 @@ function inspectClick(event){
   const interval=now-previous;
   antiCheat.intervals.push(interval);
   if(antiCheat.intervals.length>40)antiCheat.intervals.shift();
+ }
+ if(antiCheat.intervals.length>=20){
+  const samples=antiCheat.intervals.slice(-20);
+  const mean=samples.reduce((a,b)=>a+b,0)/samples.length;
+  if(mean>=10&&mean<=1000&&samples.every(v=>Math.abs(v-mean)<=2)){
+   antiCheat.waitUntil=now+1000;
+   antiCheat.times=[];antiCheat.intervals=[];
+   setMessage("⏳ 1초 정도 기다려 주세요!");
+   setTimeout(()=>{if(!challenge.active&&performance.now()>=antiCheat.waitUntil)setMessage("✅ 다시 클릭할 수 있어요.");},1050);
+   return false;
+  }
  }
  // Click rates alone are not evidence of automation; use multiple signals.
  if(recent.length>=120&&now-recent[0]<4000)antiCheat.suspicion+=8;
@@ -96,6 +117,7 @@ document.addEventListener("pointermove",e=>{if(e.isTrusted)challenge.lastPointer
 document.addEventListener("pointerdown",e=>{if(e.isTrusted){challenge.lastTouch={x:e.clientX,y:e.clientY};if(challenge.active&&performance.now()>challenge.openedAt+250)challenge.needsFreshMove=false;}},{passive:true});
 function showChallenge(){
  if(challenge.active||performance.now()<challenge.cooldownUntil)return;
+ setMessage("🛡️ 다른 위치의 확인 버튼을 눌러 주세요!");
  challenge.active=true;challenge.openedAt=performance.now();challenge.needsFreshMove=true;
  const panel=document.createElement("div");challenge.element=panel;
  panel.setAttribute("role","dialog");panel.setAttribute("aria-label","입력 확인");
@@ -118,9 +140,9 @@ function showChallenge(){
  const pos=candidates.find(p=>p.distance>=120)||candidates[0]||{x:margin,y:margin};
  panel.style.left=pos.x+"px";panel.style.top=pos.y+"px";
  button.addEventListener("click",e=>{
-  if(!e.isTrusted||performance.now()-challenge.openedAt<350||challenge.needsFreshMove)return;
-  challenge.active=false;challenge.cooldownUntil=performance.now()+30000;
-  antiCheat.suspicion=0;antiCheat.times=[];antiCheat.intervals=[];
+  if(!e.isTrusted||performance.now()-challenge.openedAt<350||(e.detail!==0&&challenge.needsFreshMove))return;
+  challenge.active=false;challenge.cooldownUntil=performance.now()+1000;
+  antiCheat.suspicion=0;antiCheat.times=[];antiCheat.intervals=[];antiCheat.anchor=null;antiCheat.repeats=0;
   panel.remove();challenge.element=null;setMessage("✅ 확인 완료! 계속 플레이할 수 있어요.");
  });
 }
@@ -161,7 +183,7 @@ function buy(kind){
 }
 $("clickButton").addEventListener("click",(event)=>{
  if(challenge.active)return;
- if(!inspectClick(event)){setMessage("🛡️ 신뢰할 수 없는 입력은 점수에 반영하지 않았어요.");return;}
+ if(!inspectClick(event)){if(!challenge.active&&performance.now()>=antiCheat.waitUntil)setMessage("🛡️ 신뢰할 수 없는 입력은 점수에 반영하지 않았어요.");return;}
  if(challenge.active)return;
  if(antiCheat.held&&performance.now()-antiCheat.lastWarning>12000){antiCheat.lastWarning=performance.now();setMessage("🛡️ 입력 패턴 확인이 필요해요. 플레이 기록은 유지되지만 이번 세션의 순위 등록은 보류됩니다.");}
  grant(clickGain());game.clicks++;

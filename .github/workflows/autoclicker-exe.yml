@@ -1,0 +1,29 @@
+name: Build FormAutoclicker EXE
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'tools/FormAutoclicker.ps1'
+      - '.github/workflows/autoclicker-exe.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile Windows executable
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Install-Module ps2exe -RequiredVersion 1.0.17 -Scope CurrentUser -Force
+          New-Item -ItemType Directory -Path dist -Force | Out-Null
+          Invoke-ps2exe -inputFile tools/FormAutoclicker.ps1 -outputFile dist/FormAutoclicker.exe -noConsole -title 'FORM AUTOCLICKER' -version '1.0.0.0'
+          $bytes = [IO.File]::ReadAllBytes((Resolve-Path dist/FormAutoclicker.exe))
+          if ($bytes.Length -lt 1024 -or $bytes[0] -ne 77 -or $bytes[1] -ne 90) { throw 'Invalid EXE' }
+          Get-FileHash dist/FormAutoclicker.exe -Algorithm SHA256 | Format-List | Out-File dist/SHA256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FormAutoclicker-Windows
+          path: dist/
+          if-no-files-found: error

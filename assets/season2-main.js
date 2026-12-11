@@ -95,7 +95,7 @@ function inspectClick(event){
    antiCheat.waitUntil=now+1000;
    antiCheat.times=[];antiCheat.intervals=[];
    setMessage("⏳ 1초 정도 기다려 주세요!");
-   setTimeout(()=>{if(!challenge.active&&performance.now()>=antiCheat.waitUntil)setMessage("✅ 다시 클릭할 수 있어요.");},1050);
+   setTimeout(()=>{if(!penaltyActive()&&!challenge.active&&performance.now()>=antiCheat.waitUntil)setMessage("✅ 다시 클릭할 수 있어요.");},1050);
    return false;
   }
  }
@@ -113,11 +113,35 @@ function inspectClick(event){
 }
 // Human confirmation is session-only. Never removes saved progress.
 const challenge={active:false,lastPointer:null,lastTouch:null,openedAt:0,needsFreshMove:true,cooldownUntil:0,element:null};
+const penaltyKey="formwheel_clicker_s2_penalty_until";
+let penaltyUntil=0,repeatStarted=null,repeatLast=null;
+function readPenalty(){
+ try{const n=Number(localStorage.getItem(penaltyKey));if(Number.isFinite(n)&&n>Date.now())penaltyUntil=Math.max(penaltyUntil,Math.min(n,Date.now()+600000));}catch{}
+}
+readPenalty();
+function penaltyActive(){return Date.now()<penaltyUntil;}
+function penaltyMessage(){
+ const seconds=Math.max(0,Math.ceil((penaltyUntil-Date.now())/1000));
+ setMessage("🛡️ 반복 입력 정지 · "+Math.floor(seconds/60)+"분 "+String(seconds%60).padStart(2,"0")+"초 남음");
+}
+function recordBlockedClick(){
+ const now=performance.now();
+ if(repeatLast===null||now-repeatLast>750)repeatStarted=now;
+ repeatLast=now;
+ if(now-repeatStarted<5000)return;
+ penaltyUntil=Date.now()+600000;
+ try{localStorage.setItem(penaltyKey,String(penaltyUntil));}catch{}
+ challenge.active=false;challenge.element?.remove();challenge.element=null;
+ antiCheat.times=[];antiCheat.intervals=[];antiCheat.anchor=null;antiCheat.repeats=0;antiCheat.suspicion=0;
+ repeatStarted=null;repeatLast=null;penaltyMessage();
+}
+window.addEventListener("storage",e=>{if(e.key===penaltyKey)readPenalty();});
 document.addEventListener("pointermove",e=>{if(e.isTrusted)challenge.lastPointer={x:e.clientX,y:e.clientY};},{passive:true});
 document.addEventListener("pointerdown",e=>{if(e.isTrusted){challenge.lastTouch={x:e.clientX,y:e.clientY};if(challenge.active&&performance.now()>challenge.openedAt+250)challenge.needsFreshMove=false;}},{passive:true});
 function showChallenge(){
  if(challenge.active||performance.now()<challenge.cooldownUntil)return;
  setMessage("🛡️ 다른 위치의 확인 버튼을 눌러 주세요!");
+ repeatStarted=null;repeatLast=null;
  challenge.active=true;challenge.openedAt=performance.now();challenge.needsFreshMove=true;
  const panel=document.createElement("div");challenge.element=panel;
  panel.setAttribute("role","dialog");panel.setAttribute("aria-label","입력 확인");
@@ -140,7 +164,7 @@ function showChallenge(){
  const pos=candidates.find(p=>p.distance>=120)||candidates[0]||{x:margin,y:margin};
  panel.style.left=pos.x+"px";panel.style.top=pos.y+"px";
  button.addEventListener("click",e=>{
-  if(!e.isTrusted||performance.now()-challenge.openedAt<350||(e.detail!==0&&challenge.needsFreshMove))return;
+  if(penaltyActive()||!e.isTrusted||performance.now()-challenge.openedAt<350||(e.detail!==0&&challenge.needsFreshMove))return;
   challenge.active=false;challenge.cooldownUntil=performance.now()+1000;
   antiCheat.suspicion=0;antiCheat.times=[];antiCheat.intervals=[];antiCheat.anchor=null;antiCheat.repeats=0;
   panel.remove();challenge.element=null;setMessage("✅ 확인 완료! 계속 플레이할 수 있어요.");
@@ -182,7 +206,8 @@ function buy(kind){
  render();save();
 }
 $("clickButton").addEventListener("click",(event)=>{
- if(challenge.active)return;
+ if(penaltyActive()){penaltyMessage();return;}
+ if(challenge.active){recordBlockedClick();return;}
  if(!inspectClick(event)){if(!challenge.active&&performance.now()>=antiCheat.waitUntil)setMessage("🛡️ 신뢰할 수 없는 입력은 점수에 반영하지 않았어요.");return;}
  if(challenge.active)return;
  if(antiCheat.held&&performance.now()-antiCheat.lastWarning>12000){antiCheat.lastWarning=performance.now();setMessage("🛡️ 입력 패턴 확인이 필요해요. 플레이 기록은 유지되지만 이번 세션의 순위 등록은 보류됩니다.");}
@@ -193,6 +218,7 @@ $("clickButton").addEventListener("click",(event)=>{
 $("powerUpgrade").addEventListener("click",()=>buy("click"));
 $("autoUpgrade").addEventListener("click",()=>buy("auto"));
 function tick(){
+ if(penaltyActive())penaltyMessage();else if(penaltyUntil){penaltyUntil=0;setMessage("✅ 정지 종료! 다시 클릭할 수 있어요.");}
  const now=performance.now();
  const elapsed=Math.max(0,Math.min(2000,now-lastFrame));
  lastFrame=now;

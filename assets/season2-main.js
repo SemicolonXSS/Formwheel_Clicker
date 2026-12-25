@@ -59,8 +59,18 @@ function grant(value){
  return add;
 }
 function save(){
- try{localStorage.setItem(KEY,JSON.stringify({...game,points:points.toString(),earned:earned.toString(),best:best.toString()}))}
- catch(e){console.warn("Season 2 save failed",e)}
+ const receipt=document.getElementById("s2DeviceReceipt");
+ try{
+  localStorage.setItem(KEY,JSON.stringify({...game,points:points.toString(),earned:earned.toString(),best:best.toString()}));
+  const message="기기 저장 완료 · 최고점 "+fmt(best);
+  if(receipt&&receipt.textContent!==message)receipt.textContent=message;
+  return true;
+ }catch(e){
+  console.warn("Season 2 save failed",e);
+  const message="기기 저장 실패 · 저장 공간/브라우저 설정 확인";
+  if(receipt&&receipt.textContent!==message)receipt.textContent=message;
+  return false;
+ }
 }
 // Session-only heuristic: never deletes points, achievements, or saved progress.
 // This is advisory client-side detection, NOT proof of a human or server verification.
@@ -232,9 +242,10 @@ function tick(){
  if(elapsedSave>=5000){elapsedSave=0;save()}
 }
 // Season 2 community leaderboard only reads the local game state.
-// It cannot change the score, game save, upgrades, or legacy leaderboard.
+// It cannot change the score, upgrades, or legacy leaderboard. saveNow persists current progress only.
 window.ClickerSeason2={
  getBest:()=>best.toString(),
+ saveNow:save,
  getClicks:()=>String(game.clicks),
  getActiveMs:()=>Math.floor(game.activeMs),
  getAntiCheatStatus:antiCheatStatus,

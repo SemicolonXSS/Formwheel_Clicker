@@ -6,6 +6,10 @@ const scoreLength=101; // leading-zero padded decimal integer, bounded by 1e100
 const maxScore=10n**100n;
 const el=id=>document.getElementById(id);
 const status=message=>{el("s2Status").textContent=message};
+const receipt=(message,retry=false)=>{
+ el("s2ServerReceipt").textContent=message;
+ el("s2Submit").textContent=retry?"최고 점수 다시 등록":"내 최고 점수 등록";
+};
 const cleanName=value=>String(value??"").trim().slice(0,12);
 const formatScore=value=>{
  const n=BigInt(value);
@@ -67,7 +71,9 @@ try{
   let score;
   try{score=normalizeScore(raw)}catch(error){status(error.message);return}
   if(BigInt(raw)===0n){status("먼저 시즌 2에서 점수를 얻어 주세요.");return}
+  window.ClickerSeason2?.saveNow?.();
   busy=true;el("s2Submit").disabled=true;
+  receipt("서버 확인 중…");
   try{
    await auth.authStateReady();
    let user=auth.currentUser;
@@ -80,11 +86,21 @@ try{
     if(current&&typeof current.updatedAt==="number"&&now-current.updatedAt<60000)return;
     return {uid:user.uid,name,score,updatedAt:now};
    },{applyLocally:false});
-   if(!tx.committed){status("최고 점수가 이미 등록됐거나 1분 등록 간격이 남았어요.");return}
-   status("🏆 시즌 2 최고 점수 등록 성공!");
+   const confirmed=tx.snapshot?.val();
+   // A cancelled transaction may be an earlier successful save, or a rate limit.
+   // Only the acknowledged server snapshot can establish the submitted score.
+   if(typeof confirmed?.score==="string"&&/^[0-9]{101}$/.test(confirmed.score)&&confirmed.score>=score){
+    receipt("서버 확인 완료 · 최고점 "+formatScore(confirmed.score));
+    status(tx.committed?"🏆 시즌 2 최고 점수 등록 성공!":"이미 같은 점수 또는 더 높은 점수가 등록되어 있어요.");
+   }else{
+    receipt("서버 확인 미완료 · 1분 뒤 다시 등록",true);
+    status("등록 간격이 남았거나 점수를 확인할 수 없어요.");
+    return;
+   }
    await refresh();
   }catch(error){
    console.warn("Season 2 leaderboard submit failed",error?.code||error?.message||error);
+   receipt("서버 확인 실패 · 같은 계정으로 다시 등록 가능",true);
    status("등록에 실패했어요. 시즌 2 전용 Firebase Rules의 쓰기 권한 또는 로그인을 확인해 주세요.");
   }finally{busy=false;el("s2Submit").disabled=false}
  }
@@ -93,5 +109,7 @@ try{
  refresh();
 }catch(error){
  console.warn("Season 2 Firebase SDK unavailable",error);
+ receipt("서버 미연결 · 새로고침 후 다시 등록 가능");
+ el("s2Submit").disabled=true;
  status("Firebase 연결에 실패했어요. 온라인 순위만 사용할 수 없으며 클릭커는 계속 플레이할 수 있어요.");
 }

@@ -20,6 +20,43 @@
 <script type="module" src="https://semicolonxss.github.io/Formwheel/shared/direct-visitor.js?v=20261028"></script>
 
 <meta property="og:url" content="https://semicolonxss.github.io/Formwheel_Clicker/">
+<style id="fw-arcade-polish-20261228">
+/* Default arcade design only. Equipped Formwheel themes, app state and game rules are unchanged. */
+body:not([data-fw-global-theme]):is(:not([data-clicker-theme]),[data-clicker-theme='classic'],[data-clicker-theme='default']){--arc-bg:#0d162b;--arc-panel:#17243d;--arc-inset:#21314d;--arc-line:#3c5472;--arc-text:#f4f7fc;--arc-muted:#c1cde0;--arc-accent:#f4ce76;--arc-action-text:#231c0b;--arc-soft:#2b2940;--arc-danger:#ff957e;background-color:var(--arc-bg);background-image:radial-gradient(ellipse at 12% 0%,color-mix(in srgb,var(--arc-accent) 12%,transparent),transparent 42%),radial-gradient(ellipse at 95% 7%,color-mix(in srgb,var(--arc-accent) 8%,transparent),transparent 32%);color:var(--arc-text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR",system-ui,sans-serif;font-kerning:normal}
+body:not([data-fw-global-theme]):is(:not([data-clicker-theme]),[data-clicker-theme='classic'],[data-clicker-theme='default']) :is(.card,.panel,.menu-card,.mode-card){min-width:0;border:1px solid var(--arc-line);border-radius:20px;background-color:var(--arc-panel);color:var(--arc-text);box-shadow:0 12px 34px #00000016}
+body:not([data-fw-global-theme]):is(:not([data-clicker-theme]),[data-clicker-theme='classic'],[data-clicker-theme='default']) :is(h1,h2,h3){letter-spacing:-.04em;line-height:1.22;overflow-wrap:anywhere}
+body:not([data-fw-global-theme]):is(:not([data-clicker-theme]),[data-clicker-theme='classic'],[data-clicker-theme='default']) :is(.logo,.home,.fw-footer){color:var(--arc-muted)}
+body:not([data-fw-global-theme]):is(:not([data-clicker-theme]),[data-clicker-theme='classic'],[data-clicker-theme='default']) :is(.home,.secondary,.smallBtn,.settingsOpen,.mode-option){background:var(--arc-inset);color:var(--arc-text);border:1px solid var(--arc-line)}
+body:not([data-fw-global-theme]):is(:not([data-clicker-theme]),[data-clicker-theme='classic'],[data-clicker-theme='default']) :is(.primary,button.btn.primary){background:var(--arc-accent);color:var(--arc-action-text);border:1px solid transparent;font-weight:850}
+body:not([data-fw-global-theme]):is(:not([data-clicker-theme]),[data-clicker-theme='classic'],[data-clicker-theme='default']) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea){background:var(--arc-panel);color:var(--arc-text);border-color:var(--arc-line);min-width:0;max-width:100%}
+body:not([data-fw-global-theme]):is(:not([data-clicker-theme]),[data-clicker-theme='classic'],[data-clicker-theme='default']) :is(input,textarea)::placeholder{color:var(--arc-muted);opacity:.85}
+body:not([data-fw-global-theme]):is(:not([data-clicker-theme]),[data-clicker-theme='classic'],[data-clicker-theme='default']) :is(button,a,input,select,textarea):focus-visible{outline:3px solid var(--arc-accent);outline-offset:3px}
+body:not([data-fw-global-theme]):is(:not([data-clicker-theme]),[data-clicker-theme='classic'],[data-clicker-theme='default']) :is(button,select,input){font-variant-numeric:tabular-nums}
+body:not([data-fw-global-theme]):is(:not([data-clicker-theme]),[data-clicker-theme='classic'],[data-clicker-theme='default']) :is(.fw-footer){border-color:var(--arc-line)}
+body:not([data-fw-global-theme]):is(:not([data-clicker-theme]),[data-clicker-theme='classic'],[data-clicker-theme='default']) #seran-kit{color:#263145}
+body:not([data-fw-global-theme]):is(:not([data-clicker-theme]),[data-clicker-theme='classic'],[data-clicker-theme='default']) #seran-kit button{color:#263145}
+
+body:not([data-fw-global-theme]):is(:not([data-clicker-theme]),[data-clicker-theme='classic'],[data-clicker-theme='default']) header{background:#142038;border-color:#405572}
+body:not([data-fw-global-theme]):is(:not([data-clicker-theme]),[data-clicker-theme='classic'],[data-clicker-theme='default']) .hero{padding:22px 10px 12px}
+body:not([data-fw-global-theme]):is(:not([data-clicker-theme]),[data-clicker-theme='classic'],[data-clicker-theme='default']) .hero h1{color:#ffe5a5;letter-spacing:-.06em;font-size:clamp(30px,6vw,52px)}
+body:not([data-fw-global-theme]):is(:not([data-clicker-theme]),[data-clicker-theme='classic'],[data-clicker-theme='default']) :is(.hero p,.score-label,.click-info,.upgrade-desc,.item-desc,.status,.theme-note){color:var(--arc-muted)}
+body:not([data-fw-global-theme]):is(:not([data-clicker-theme]),[data-clicker-theme='classic'],[data-clicker-theme='default']) .game{background:radial-gradient(circle at 50% 70%,#d9ac3d13,transparent 54%),linear-gradient(145deg,#1a2c48,#111d32)}
+body:not([data-fw-global-theme]):is(:not([data-clicker-theme]),[data-clicker-theme='classic'],[data-clicker-theme='default']) .score{color:#fff2c5;font-variant-numeric:tabular-nums;text-shadow:0 4px 18px #0005}
+body:not([data-fw-global-theme]):is(:not([data-clicker-theme]),[data-clicker-theme='classic'],[data-clicker-theme='default']) .click-button{background:radial-gradient(circle at 32% 24%,#fff0bc,#e6b447 56%,#a67520);color:#302106;border:5px solid #b99045;box-shadow:inset 0 -10px 28px #57380538,0 18px 40px #e6b44730}
+body:not([data-fw-global-theme]):is(:not([data-clicker-theme]),[data-clicker-theme='classic'],[data-clicker-theme='default']) .upgrade{background:#233550;border-color:#59718d;color:var(--arc-text)}
+body:not([data-fw-global-theme]):is(:not([data-clicker-theme]),[data-clicker-theme='classic'],[data-clicker-theme='default']) .upgrade:hover:not(:disabled){background:#2e4360}
+body:not([data-fw-global-theme]):is(:not([data-clicker-theme]),[data-clicker-theme='classic'],[data-clicker-theme='default']) .upgrade-price{color:#ffe1a0}
+body:not([data-fw-global-theme]):is(:not([data-clicker-theme]),[data-clicker-theme='classic'],[data-clicker-theme='default']) :is(.stat,.theme-item,.rank-row,.my-rank){background:#233550;border-color:#415875;color:var(--arc-text)}
+body:not([data-fw-global-theme]):is(:not([data-clicker-theme]),[data-clicker-theme='classic'],[data-clicker-theme='default']) .bonus{color:#f4ce76}
+body:not([data-fw-global-theme]):is(:not([data-clicker-theme]),[data-clicker-theme='classic'],[data-clicker-theme='default']) .notice{color:#2b2f42}
+body:not([data-fw-global-theme]):is(:not([data-clicker-theme]),[data-clicker-theme='classic'],[data-clicker-theme='default']) :is(.achievement,.mission){border-color:#435a75}
+body:not([data-fw-global-theme]):is(:not([data-clicker-theme]),[data-clicker-theme='classic'],[data-clicker-theme='default']) :is(#bulkHelp,.theme-note){color:#c1cde0!important}
+body:not([data-fw-global-theme]):is(:not([data-clicker-theme]),[data-clicker-theme='classic'],[data-clicker-theme='default']) .section-title,body:not([data-fw-global-theme]):is(:not([data-clicker-theme]),[data-clicker-theme='classic'],[data-clicker-theme='default']) .lb-title{font-size:clamp(17px,3.3vw,23px)}
+
+@media(max-width:600px){body:not([data-fw-global-theme]):is(:not([data-clicker-theme]),[data-clicker-theme='classic'],[data-clicker-theme='default']) :is(.card,.panel,.menu-card,.mode-card){border-radius:16px}body:not([data-fw-global-theme]):is(:not([data-clicker-theme]),[data-clicker-theme='classic'],[data-clicker-theme='default']) :is(.hero h1,.intro h1){overflow-wrap:anywhere}body:not([data-fw-global-theme]):is(:not([data-clicker-theme]),[data-clicker-theme='classic'],[data-clicker-theme='default']) :is(.row,.actions,.toolbar){min-width:0}body:not([data-fw-global-theme]):is(:not([data-clicker-theme]),[data-clicker-theme='classic'],[data-clicker-theme='default']) :is(.roomcode,.room-code,.roomCode){letter-spacing:clamp(2px,1vw,5px)}}
+@media(prefers-reduced-motion:reduce){body:not([data-fw-global-theme]):is(:not([data-clicker-theme]),[data-clicker-theme='classic'],[data-clicker-theme='default']) :is(.mode-card,.menu-card,.upgrade){transition:none}body:not([data-fw-global-theme]):is(:not([data-clicker-theme]),[data-clicker-theme='classic'],[data-clicker-theme='default']) :is(.mode-card,.menu-card,.upgrade):hover{transform:none}}
+body:not([data-fw-global-theme]):is(:not([data-clicker-theme]),[data-clicker-theme='classic'],[data-clicker-theme='default']) :is(.stat span,.stat strong,.theme-copy,.upgrade-name,.rank,.player,.points){color:#f4f7fc}
+</style>
 </head>
 <body>
 <div style="position:sticky;top:0;z-index:999;background:#271b52;color:#fff;padding:9px 14px;text-align:center;font:600 14px system-ui">🌌 클릭커 시즌 2 · 업그레이드 가격 완화 · <a style="color:#fff;text-decoration:underline" href="./season1-02/">📜 시즌 1.02 플레이·리더보드</a></div>
